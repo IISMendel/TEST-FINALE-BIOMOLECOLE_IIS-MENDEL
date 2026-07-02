@@ -1,0 +1,1455 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Finale: Biomolecole Complete</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            margin: 0;
+            font-size: 2.5em;
+            font-weight: 300;
+        }
+        
+        .header p {
+            margin: 10px 0 0 0;
+            opacity: 0.9;
+            font-size: 1.2em;
+        }
+        
+        .quiz-content {
+            padding: 30px;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #e0e0e0;
+            border-radius: 5px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            width: 0%;
+            transition: width 0.3s ease;
+            border-radius: 5px;
+        }
+        
+        .question-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-left: 5px solid #667eea;
+            display: none;
+        }
+        
+        .question-card.active {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .question-number {
+            color: #667eea;
+            font-weight: bold;
+            font-size: 1.2em;
+            margin-bottom: 10px;
+        }
+        
+        .question-text {
+            font-size: 1.3em;
+            font-weight: 500;
+            margin-bottom: 20px;
+            color: #333;
+            line-height: 1.5;
+        }
+        
+        .options {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .option {
+            background: white;
+            margin: 12px 0;
+            border-radius: 10px;
+            border: 2px solid #e0e0e0;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .option:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+        }
+        
+        .option.selected {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .option.correct {
+            border-color: #28a745;
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+        }
+        
+        .option.incorrect {
+            border-color: #dc3545;
+            background: linear-gradient(135deg, #dc3545 0%, #fd7e92 100%);
+            color: white;
+        }
+        
+        .option label {
+            display: block;
+            padding: 15px 20px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: 500;
+        }
+        
+        .option input[type="radio"] {
+            display: none;
+        }
+        
+        .controls {
+            text-align: center;
+            margin-top: 30px;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 1.1em;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 0 10px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .results {
+            display: none;
+            text-align: center;
+            padding: 30px;
+        }
+        
+        .score {
+            font-size: 3.5em;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+        
+        .score.excellent { color: #28a745; }
+        .score.good { color: #ffc107; }
+        .score.needs-improvement { color: #dc3545; }
+        
+        .feedback {
+            font-size: 1.3em;
+            margin: 20px 0;
+            padding: 25px;
+            border-radius: 12px;
+        }
+        
+        .feedback.excellent { background: #d4edda; color: #155724; }
+        .feedback.good { background: #fff3cd; color: #856404; }
+        .feedback.needs-improvement { background: #f8d7da; color: #721c24; }
+        
+        .explanation {
+            background: #e3f2fd;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+            text-align: left;
+            font-size: 1em;
+            line-height: 1.5;
+            display: none;
+        }
+        
+        .explanation h4 {
+            color: #1565c0;
+            margin: 0 0 15px 0;
+            font-size: 1.2em;
+        }
+        
+        .explanation .correct-answer {
+            background: #e8f5e9;
+            padding: 12px;
+            border-radius: 8px;
+            margin: 10px 0;
+            border-left: 4px solid #4caf50;
+        }
+        
+        .explanation .wrong-answer {
+            background: #ffebee;
+            padding: 10px;
+            border-radius: 6px;
+            margin: 8px 0;
+            border-left: 3px solid #f44336;
+            font-size: 0.95em;
+        }
+        
+        .show-explanation {
+            background: #6c757d;
+            font-size: 1em;
+            padding: 10px 25px;
+            margin-top: 15px;
+        }
+        
+        .detailed-results {
+            text-align: left;
+            margin-top: 30px;
+        }
+        
+        .question-result {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 15px 0;
+            border-left: 4px solid;
+        }
+        
+        .question-result.correct { border-left-color: #28a745; }
+        .question-result.incorrect { border-left-color: #dc3545; }
+        
+        .topic-badge {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.85em;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧬 Test Finale Biomolecole</h1>
+            <p>25 Domande Complete - Livello Avanzato</p>
+        </div>
+        
+        <div class="quiz-content">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            
+            <!-- Question 1 -->
+            <div class="question-card active">
+                <div class="topic-badge">Amminoacidi</div>
+                <div class="question-number">Domanda 1 di 25</div>
+                <div class="question-text">Quanti sono gli amminoacidi naturali che costituiscono le proteine e che tipo di legami formano tra loro?</div>
+                <ul class="options">
+                    <li class="option">
+                        <label><input type="radio" name="q1" value="a">22 amminoacidi che si uniscono con legami ionici</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q1" value="b">20 amminoacidi che si uniscono con legami peptidici</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q1" value="c">18 amminoacidi che si uniscono con legami covalenti semplici</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q1" value="d">25 amminoacidi che si uniscono con legami a idrogeno</label>
+                    </li>
+                </ul>
+                <div class="explanation">
+                    <h4>🎯 Spiegazione Completa</h4>
+                    <div class="correct-answer">
+                        <strong>✅ Risposta Corretta (B):</strong> Esistono esattamente 20 amminoacidi diversi in natura che costituiscono le proteine. Questi si uniscono attraverso legami peptidici, formati dalla reazione tra il gruppo amino (-NH₂) di un amminoacido e il gruppo carbossile (-COOH) di un altro.
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione A:</strong> 22 è un numero scorretto - sono esattamente 20. I legami ionici sono attrazioni elettrostatiche, non i legami che uniscono gli amminoacidi.
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione C:</strong> 18 è troppo pochi. I "legami covalenti semplici" è una definizione troppo generica per i legami peptidici specifici.
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione D:</strong> 25 è troppi. I legami a idrogeno sono interazioni deboli che stabilizzano la struttura proteica, non i legami primari che uniscono gli amminoacidi.
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Question 2 -->
+            <div class="question-card">
+                <div class="topic-badge">Amminoacidi</div>
+                <div class="question-number">Domanda 2 di 25</div>
+                <div class="question-text">Quale delle seguenti affermazioni sulla struttura generale degli amminoacidi è CORRETTA?</div>
+                <ul class="options">
+                    <li class="option">
+                        <label><input type="radio" name="q2" value="a">Hanno sempre un gruppo fosfato, un gruppo amino e una catena laterale variabile</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q2" value="b">Contengono un gruppo amino (-NH₂), un gruppo carbossile (-COOH) e una catena laterale (R) specifica</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q2" value="c">Sono formati da un gruppo ossidrilico, un gruppo carbonilico e una catena laterale</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q2" value="d">Possiedono due gruppi amino e un gruppo carbossile per ogni molecola</label>
+                    </li>
+                </ul>
+                <div class="explanation">
+                    <h4>🎯 Spiegazione Completa</h4>
+                    <div class="correct-answer">
+                        <strong>✅ Risposta Corretta (B):</strong> Ogni amminoacido ha una struttura base comune: un gruppo amino (-NH₂), un gruppo carbossile (-COOH) e una catena laterale (R) che varia per ogni amminoacido e ne determina le proprietà specifiche.
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione A:</strong> Gli amminoacidi NON contengono gruppi fosfato - questi si trovano nei nucleotidi e nei fosfolipidi.
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione C:</strong> Il gruppo ossidrilico (-OH) e carbonilico (C=O) non sono i gruppi funzionali caratteristici degli amminoacidi.
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione D:</strong> Gli amminoacidi standard hanno UN solo gruppo amino e UN solo gruppo carbossile (eccetto alcuni casi speciali).
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Question 3 -->
+            <div class="question-card">
+                <div class="topic-badge">Amminoacidi</div>
+                <div class="question-number">Domanda 3 di 25</div>
+                <div class="question-text">Nella classificazione degli amminoacidi per catena laterale, quale gruppo include Fenilalanina, Tirosina e Triptofano?</div>
+                <ul class="options">
+                    <li class="option">
+                        <label><input type="radio" name="q3" value="a">Amminoacidi polari</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q3" value="b">Amminoacidi carichi positivamente</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q3" value="c">Amminoacidi aromatici</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q3" value="d">Amminoacidi apolari</label>
+                    </li>
+                </ul>
+                <div class="explanation">
+                    <h4>🎯 Spiegazione Completa</h4>
+                    <div class="correct-answer">
+                        <strong>✅ Risposta Corretta (C):</strong> Fenilalanina, Tirosina, Triptofano e Istidina sono classificati come amminoacidi aromatici perché contengono anelli aromatici nelle loro catene laterali, che conferiscono loro proprietà chimiche specifiche come l'assorbimento UV.
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione A:</strong> Non tutti sono polari - la fenilalanina è apolare nonostante sia aromatica.
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione B:</strong> Nessuno di questi tre ha carica positiva. Gli amminoacidi carichi positivamente sono lisina, arginina e istidina.
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione D:</strong> Solo la fenilalanina è completamente apolare, mentre tirosina e triptofano hanno anche caratteristiche polari.
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Question 4 -->
+            <div class="question-card">
+                <div class="topic-badge">Polisaccaridi</div>
+                <div class="question-number">Domanda 4 di 25</div>
+                <div class="question-text">Qual è la principale differenza funzionale tra α-glucosio e β-glucosio nei polisaccaridi?</div>
+                <ul class="options">
+                    <li class="option">
+                        <label><input type="radio" name="q4" value="a">L'α-glucosio ha più energia del β-glucosio</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q4" value="b">L'α-glucosio forma polisaccaridi digeribili, il β-glucosio forma polisaccaridi non digeribili (per l'uomo)</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q4" value="c">Il β-glucosio si trova solo negli animali, l'α-glucosio solo nelle piante</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q4" value="d">L'α-glucosio è solubile in acqua, il β-glucosio no</label>
+                    </li>
+                </ul>
+                <div class="explanation">
+                    <h4>🎯 Spiegazione Completa</h4>
+                    <div class="correct-answer">
+                        <strong>✅ Risposta Corretta (B):</strong> La piccola differenza nell'orientamento del gruppo -OH tra α e β-glucosio ha enormi conseguenze: l'α-glucosio forma polisaccaridi digeribili (amido, glicogeno), mentre il β-glucosio forma polisaccaridi non digeribili per l'uomo (cellulosa).
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione A:</strong> Entrambi hanno lo stesso contenuto energetico - sono la stessa molecola con orientamento diverso di un gruppo -OH.
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione C:</strong> Falso: il β-glucosio si trova principalmente nelle piante (cellulosa), mentre l'α-glucosio si trova sia in piante (amido) che animali (glicogeno).
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione D:</strong> Entrambi i monomeri sono solubili in acqua - la differenza è nella digeribilità dei polimeri che formano.
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Question 5 -->
+            <div class="question-card">
+                <div class="topic-badge">Polisaccaridi</div>
+                <div class="question-number">Domanda 5 di 25</div>
+                <div class="question-text">La cellulosa viene considerata fibra alimentare perché:</div>
+                <ul class="options">
+                    <li class="option">
+                        <label><input type="radio" name="q5" value="a">È formata da α-glucosio ed è facilmente digeribile</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q5" value="b">È formata da β-glucosio e non è digeribile dall'uomo, ma solo dai ruminanti</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q5" value="c">Contiene troppe proteine per essere considerata un carboidrato</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q5" value="d">È solubile in acqua e viene assorbita rapidamente</label>
+                    </li>
+                </ul>
+                <div class="explanation">
+                    <h4>🎯 Spiegazione Completa</h4>
+                    <div class="correct-answer">
+                        <strong>✅ Risposta Corretta (B):</strong> La cellulosa è formata da catene di β-glucosio che l'uomo non riesce a digerire, a differenza dei ruminanti che hanno batteri speciali nel rumine. Per questo viene considerata fibra alimentare - attraversa il sistema digestivo senza essere assorbita.
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione A:</strong> La cellulosa è formata da β-glucosio (non α-glucosio) ed è proprio NON digeribile.
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione C:</strong> La cellulosa è un carboidrato puro, non contiene proteine.
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione D:</strong> La cellulosa NON è solubile in acqua e NON viene assorbita - è questo che la rende fibra.
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Question 6 -->
+            <div class="question-card">
+                <div class="topic-badge">Lipidi</div>
+                <div class="question-number">Domanda 6 di 25</div>
+                <div class="question-text">Quale caratteristica distingue principalmente i lipidi dalle altre biomolecole?</div>
+                <ul class="options">
+                    <li class="option">
+                        <label><input type="radio" name="q6" value="a">Sono polari e si sciolgono facilmente in acqua</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q6" value="b">Sono idrofobici e non si sciolgono in acqua</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q6" value="c">Contengono sempre azoto nella loro struttura</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q6" value="d">Sono sempre formati da monomeri identici</label>
+                    </li>
+                </ul>
+                <div class="explanation">
+                    <h4>🎯 Spiegazione Completa</h4>
+                    <div class="correct-answer">
+                        <strong>✅ Risposta Corretta (B):</strong> I lipidi sono caratterizzati dall'essere idrofobici (respingono l'acqua). Questa proprietà li distingue dalle altre biomolecole e determina molte delle loro funzioni biologiche, come la formazione delle membrane cellulari e la riserva energetica.
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione A:</strong> Completamente sbagliata - i lipidi sono proprio idrofobici (non polari) e NON si sciolgono in acqua.
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione C:</strong> I lipidi generalmente NON contengono azoto (eccetto i fosfolipidi che possono avere gruppi azotati).
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione D:</strong> I lipidi non sono polimeri di monomeri - hanno strutture diverse (trigliceridi, fosfolipidi, steroidi, cere).
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Question 7 -->
+            <div class="question-card">
+                <div class="topic-badge">Lipidi</div>
+                <div class="question-number">Domanda 7 di 25</div>
+                <div class="question-text">Cosa rende i fosfolipidi molecole "anfipatiche" e perché questa proprietà è importante?</div>
+                <ul class="options">
+                    <li class="option">
+                        <label><input type="radio" name="q7" value="a">Hanno sia carbonio che idrogeno, permettendo legami multipli</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q7" value="b">Hanno una testa idrofila e code idrofobe, permettendo la formazione delle membrane cellulari</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q7" value="c">Contengono sia lipidi che proteine nella loro struttura</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q7" value="d">Possono esistere in due forme diverse a seconda del pH</label>
+                    </li>
+                </ul>
+                <div class="explanation">
+                    <h4>🎯 Spiegazione Completa</h4>
+                    <div class="correct-answer">
+                        <strong>✅ Risposta Corretta (B):</strong> I fosfolipidi sono anfipatici perché hanno una regione idrofila (testa polare che si lega con l'acqua) e una regione idrofoba (code apolari che respingono l'acqua). Questa proprietà permette loro di formare spontaneamente le membrane cellulari in ambiente acquoso.
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione A:</strong> Tutte le molecole organiche hanno carbonio e idrogeno - questo non spiega la natura anfipatica.
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione C:</strong> I fosfolipidi sono molecole pure, non contengono proteine incorporate.
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione D:</strong> La natura anfipatica non dipende dal pH ma dalla struttura molecolare permanente.
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Question 8 -->
+            <div class="question-card">
+                <div class="topic-badge">Lipidi</div>
+                <div class="question-number">Domanda 8 di 25</div>
+                <div class="question-text">Qual è la differenza tra colesterolo LDL e HDL?</div>
+                <ul class="options">
+                    <li class="option">
+                        <label><input type="radio" name="q8" value="a">LDL è prodotto dal fegato, HDL dai muscoli</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q8" value="b">LDL trasporta colesterolo alle arterie ("cattivo"), HDL lo rimuove dal sangue ("buono")</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q8" value="c">LDL è solubile in acqua, HDL è idrofobo</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q8" value="d">LDL è necessario per la digestione, HDL per la respirazione</label>
+                    </li>
+                </ul>
+                <div class="explanation">
+                    <h4>🎯 Spiegazione Completa</h4>
+                    <div class="correct-answer">
+                        <strong>✅ Risposta Corretta (B):</strong> LDL (colesterolo "cattivo") trasporta il colesterolo dal fegato alle arterie e può causare aterosclerosi se in eccesso. HDL (colesterolo "buono") rimuove il colesterolo dal sangue e lo porta al fegato per l'eliminazione attraverso la bile, proteggendo cuore e vasi.
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione A:</strong> Entrambi sono lipoproteine prodotte principalmente dal fegato, non dai muscoli.
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione C:</strong> Entrambi sono lipoproteine (complessi lipidi-proteine) con solubilità simile.
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione D:</strong> Né LDL né HDL sono direttamente coinvolti nella digestione o respirazione - sono trasportatori di colesterolo.
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Question 9 -->
+            <div class="question-card">
+                <div class="topic-badge">Acidi Nucleici</div>
+                <div class="question-number">Domanda 9 di 25</div>
+                <div class="question-text">Cosa sono gli acidi nucleici e qual è la loro funzione principale?</div>
+                <ul class="options">
+                    <li class="option">
+                        <label><input type="radio" name="q9" value="a">Molecole che forniscono energia alle cellule</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q9" value="b">Macromolecole che immagazzinano e trasportano l'informazione genetica</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q9" value="c">Componenti strutturali delle membrane cellulari</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q9" value="d">Catalizzatori delle reazioni biochimiche</label>
+                    </li>
+                </ul>
+                <div class="explanation">
+                    <h4>🎯 Spiegazione Completa</h4>
+                    <div class="correct-answer">
+                        <strong>✅ Risposta Corretta (B):</strong> Gli acidi nucleici (DNA e RNA) sono macromolecole biologiche fondamentali che hanno il compito di immagazzinare, trasportare e trasmettere l'informazione genetica necessaria per la vita e il funzionamento degli organismi viventi.
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione A:</strong> Gli acidi nucleici NON forniscono energia - questo è il ruolo dei carboidrati e lipidi.
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione C:</strong> Le membrane cellulari sono formate da fosfolipidi, non da acidi nucleici.
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione D:</strong> I catalizzatori delle reazioni biochimiche sono le proteine enzimatiche, non gli acidi nucleici.
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Question 10 -->
+            <div class="question-card">
+                <div class="topic-badge">Acidi Nucleici</div>
+                <div class="question-number">Domanda 10 di 25</div>
+                <div class="question-text">Quali sono i tre componenti fondamentali di ogni nucleotide?</div>
+                <ul class="options">
+                    <li class="option">
+                        <label><input type="radio" name="q10" value="a">Gruppo amino, gruppo carbossile, catena laterale</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q10" value="b">Gruppo fosfato, pentoso (zucchero a 5 carboni), base azotata</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q10" value="c">Glicerolo, acidi grassi, gruppo polare</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q10" value="d">Carbonio, idrogeno, ossigeno</label>
+                    </li>
+                </ul>
+                <div class="explanation">
+                    <h4>🎯 Spiegazione Completa</h4>
+                    <div class="correct-answer">
+                        <strong>✅ Risposta Corretta (B):</strong> Ogni nucleotide, unità base degli acidi nucleici, è formato da tre componenti: un gruppo fosfato (derivato dell'acido fosforico), un pentoso (zucchero a 5 carboni - ribosio nell'RNA, desossiribosio nel DNA), e una base azotata (molecola eterociclica aromatica).
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione A:</strong> Questi sono i componenti degli amminoacidi, non dei nucleotidi.
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione C:</strong> Questi sono i componenti dei trigliceridi (lipidi), non dei nucleotidi.
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione D:</strong> Questi sono elementi chimici base, non i componenti strutturali specifici dei nucleotidi.
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Question 11 -->
+            <div class="question-card">
+                <div class="topic-badge">Acidi Nucleici</div>
+                <div class="question-number">Domanda 11 di 25</div>
+                <div class="question-text">Quale differenza esiste negli zuccheri di DNA e RNA?</div>
+                <ul class="options">
+                    <li class="option">
+                        <label><input type="radio" name="q11" value="a">DNA contiene glucosio, RNA contiene fruttosio</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q11" value="b">DNA contiene desossiribosio, RNA contiene ribosio</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q11" value="c">DNA contiene ribosio, RNA contiene desossiribosio</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q11" value="d">Entrambi contengono lo stesso tipo di zucchero</label>
+                    </li>
+                </ul>
+                <div class="explanation">
+                    <h4>🎯 Spiegazione Completa</h4>
+                    <div class="correct-answer">
+                        <strong>✅ Risposta Corretta (B):</strong> Il DNA contiene desossiribosio (che ha un ossigeno in meno rispetto al ribosio), mentre l'RNA contiene ribosio. Questa differenza influenza la stabilità: il DNA è più stabile, l'RNA è più reattivo e meno stabile.
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione A:</strong> Né glucosio né fruttosio sono presenti negli acidi nucleici - sono zuccheri a 6 carboni, non a 5.
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione C:</strong> Invertito - è il contrario della realtà.
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione D:</strong> Falso - contengono zuccheri diversi, questa è una delle principali differenze strutturali.
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Question 12 -->
+            <div class="question-card">
+                <div class="topic-badge">Acidi Nucleici</div>
+                <div class="question-number">Domanda 12 di 25</div>
+                <div class="question-text">Come si appaiano le basi azotate nel DNA?</div>
+                <ul class="options">
+                    <li class="option">
+                        <label><input type="radio" name="q12" value="a">A con C, T con G</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q12" value="b">A con T, C con G (appaiamento complementare)</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q12" value="c">A con G, T con C</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q12" value="d">Le basi si appaiano casualmente</label>
+                    </li>
+                </ul>
+                <div class="explanation">
+                    <h4>🎯 Spiegazione Completa</h4>
+                    <div class="correct-answer">
+                        <strong>✅ Risposta Corretta (B):</strong> Nel DNA, l'appaiamento delle basi è complementare e specifico: Adenina si appaia sempre con Timina (A-T) formando 2 legami idrogeno, e Citosina si appaia sempre con Guanina (C-G) formando 3 legami idrogeno. Questo appaiamento è fondamentale per la struttura a doppia elica e per la replicazione del DNA.
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione A:</strong> Appaiamento scorretto - A non si appaia con C e T non si appaia con G.
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione C:</strong> Appaiamento scorretto - violerebbe le regole di complementarietà di Chargaff.
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione D:</strong> L'appaiamento NON è casuale ma segue regole precise basate sulla complementarietà chimica.
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Question 13 -->
+            <div class="question-card">
+                <div class="topic-badge">Polisaccaridi</div>
+                <div class="question-number">Domanda 13 di 25</div>
+                <div class="question-text">Quale polisaccaride ha funzione strutturale negli esoscheletri di crostacei e insetti?</div>
+                <ul class="options">
+                    <li class="option">
+                        <label><input type="radio" name="q13" value="a">Amido</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q13" value="b">Glicogeno</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q13" value="c">Cellulosa</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q13" value="d">Chitina</label>
+                    </li>
+                </ul>
+                <div class="explanation">
+                    <h4>🎯 Spiegazione Completa</h4>
+                    <div class="correct-answer">
+                        <strong>✅ Risposta Corretta (D):</strong> La chitina è il polisaccaride strutturale degli animali, formato da catene di N-acetilglucosamina (zucchero + azoto). È molto resistente e forma gli esoscheletri di crostacei, insetti e le pareti cellulari dei funghi.
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione A:</strong> L'amido ha funzione di riserva energetica nelle piante, non strutturale.
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione B:</strong> Il glicogeno ha funzione di riserva energetica negli animali, non strutturale.
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione C:</strong> La cellulosa ha funzione strutturale ma nelle piante, non negli animali.
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Question 14 -->
+            <div class="question-card">
+                <div class="topic-badge">Lipidi</div>
+                <div class="question-number">Domanda 14 di 25</div>
+                <div class="question-text">Quali sono le quattro principali funzioni dei lipidi negli organismi viventi?</div>
+                <ul class="options">
+                    <li class="option">
+                        <label><input type="radio" name="q14" value="a">Trasporto, digestione, respirazione, escrezione</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q14" value="b">Riserva energetica, strutturale, regolazione, idrorepellente</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q14" value="c">Catalisi, difesa, movimento, riproduzione</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q14" value="d">Sintesi proteica, trascrizione, traduzione, replicazione</label>
+                    </li>
+                </ul>
+                <div class="explanation">
+                    <h4>🎯 Spiegazione Completa</h4>
+                    <div class="correct-answer">
+                        <strong>✅ Risposta Corretta (B):</strong> I lipidi hanno quattro funzioni principali: riserva energetica (trigliceridi - 9 kcal/g), strutturale (fosfolipidi nelle membrane cellulari), regolazione (ormoni steroidei come testosterone e cortisolo), e idrorepellente (cere che limitano la perdita di acqua).
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione A:</strong> Queste sono funzioni generali dell'organismo, non specifiche dei lipidi.
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione C:</strong> La catalisi è principalmente funzione delle proteine, non dei lipidi.
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione D:</strong> Queste sono funzioni degli acidi nucleici e proteine, non dei lipidi.
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Question 15 -->
+            <div class="question-card">
+                <div class="topic-badge">Amminoacidi</div>
+                <div class="question-number">Domanda 15 di 25</div>
+                <div class="question-text">Cosa determina principalmente la forma e la funzione di una proteina?</div>
+                <ul class="options">
+                    <li class="option">
+                        <label><input type="radio" name="q15" value="a">Il numero totale di amminoacidi presenti</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q15" value="b">La temperatura alla quale viene sintetizzata</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q15" value="c">La sequenza specifica degli amminoacidi</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q15" value="d">La presenza di carboidrati nella struttura</label>
+                    </li>
+                </ul>
+                <div class="explanation">
+                    <h4>🎯 Spiegazione Completa</h4>
+                    <div class="correct-answer">
+                        <strong>✅ Risposta Corretta (C):</strong> La sequenza degli amminoacidi (ordine specifico) è fondamentale perché determina come la proteina si ripiega nello spazio tridimensionale, e questo ripiegamento determina la sua forma e, di conseguenza, la sua funzione biologica. È il principio "struttura-funzione".
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione A:</strong> Il numero è meno importante della sequenza - proteine con lo stesso numero di amminoacidi ma sequenza diversa hanno funzioni completamente diverse.
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione B:</strong> La temperatura influenza la stabilità ma non determina la forma finale - questa è codificata geneticamente.
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione D:</strong> Alcune proteine sono glicosilate ma questo è un'aggiunta post-traduzionale, non il determinante primario.
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Question 16 -->
+            <div class="question-card">
+                <div class="topic-badge">Acidi Nucleici</div>
+                <div class="question-number">Domanda 16 di 25</div>
+                <div class="question-text">Quali sono i tre principali tipi di RNA e le loro funzioni?</div>
+                <ul class="options">
+                    <li class="option">
+                        <label><input type="radio" name="q16" value="a">DNA, RNA, proteine</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q16" value="b">mRNA (messaggero), tRNA (trasporto), rRNA (ribosomale)</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q16" value="c">Alpha RNA, Beta RNA, Gamma RNA</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q16" value="d">RNA1, RNA2, RNA3</label>
+                    </li>
+                </ul>
+                <div class="explanation">
+                    <h4>🎯 Spiegazione Completa</h4>
+                    <div class="correct-answer">
+                        <strong>✅ Risposta Corretta (B):</strong> I tre tipi principali di RNA sono: mRNA (RNA messaggero) che trasporta le informazioni dal DNA ai ribosomi, tRNA (RNA di trasporto) che porta gli amminoacidi specifici ai ribosomi durante la traduzione, e rRNA (RNA ribosomale) che forma la struttura dei ribosomi dove avviene la sintesi proteica.
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione A:</strong> DNA e proteine non sono tipi di RNA - sono biomolecole diverse.
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione C:</strong> Questi nomi non esistono nella nomenclatura biochimica dell'RNA.
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione D:</strong> Questi nomi generici non corrispondono ai tipi funzionali reali di RNA.
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Question 17 -->
+            <div class="question-card">
+                <div class="topic-badge">Lipidi</div>
+                <div class="question-number">Domanda 17 di 25</div>
+                <div class="question-text">Come si dispongono i fosfolipidi nella membrana cellulare?</div>
+                <ul class="options">
+                    <li class="option">
+                        <label><input type="radio" name="q17" value="a">In un singolo strato con le teste verso l'esterno</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q17" value="b">In un doppio strato con le teste idrofile verso l'ambiente acquoso e le code idrofobe verso l'interno</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q17" value="c">Mescolati casualmente senza un ordine particolare</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q17" value="d">In catene lineari che attraversano la membrana</label>
+                    </li>
+                </ul>
+                <div class="explanation">
+                    <h4>🎯 Spiegazione Completa</h4>
+                    <div class="correct-answer">
+                        <strong>✅ Risposta Corretta (B):</strong> I fosfolipidi formano un doppio strato (bilayer) dove le teste idrofile (polari) sono rivolte verso l'ambiente acquoso (citoplasma interno ed esterno della cellula) e le code idrofobe (apolari) sono rivolte verso l'interno della membrana, creando una barriera selettiva che controlla il passaggio delle sostanze.
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione A:</strong> Un singolo strato non sarebbe stabile in ambiente acquoso e non formerebbe una barriera efficace.
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione C:</strong> L'organizzazione NON è casuale ma è determinata dalle proprietà chimiche (anfipatiche) dei fosfolipidi.
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione D:</strong> I fosfolipidi non formano catene lineari ma si organizzano in strati bidimensionali.
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Question 18 -->
+            <div class="question-card">
+                <div class="topic-badge">Polisaccaridi</div>
+                <div class="question-number">Domanda 18 di 25</div>
+                <div class="question-text">Perché l'amido deve essere cotto per essere digeribile dall'uomo?</div>
+                <ul class="options">
+                    <li class="option">
+                        <label><input type="radio" name="q18" value="a">Perché diventa β-glucosio dopo la cottura</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q18" value="b">Perché la cottura rompe i legami e rende accessibili le catene di α-glucosio ai nostri enzimi</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q18" value="c">Perché il calore aggiunge proteine necessarie per la digestione</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q18" value="d">Perché crudo è tossico per l'organismo umano</label>
+                    </li>
+                </ul>
+                <div class="explanation">
+                    <h4>🎯 Spiegazione Completa</h4>
+                    <div class="correct-answer">
+                        <strong>✅ Risposta Corretta (B):</strong> L'amido crudo ha una struttura compatta e cristallina che i nostri enzimi digestivi (amilasi) non riescono ad aggredire efficacemente. La cottura con calore e acqua provoca la gelatinizzazione: spezza questa struttura ordinata rendendo le catene di α-glucosio accessibili per la digestione enzimatica.
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione A:</strong> La cottura NON cambia la configurazione α del glucosio - rimane sempre α-glucosio.
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione C:</strong> Il calore non aggiunge proteine - semplicemente modifica la struttura fisica dell'amido.
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione D:</strong> L'amido crudo non è tossico, è solo difficilmente digeribile per ragioni strutturali.
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Question 19 -->
+            <div class="question-card">
+                <div class="topic-badge">Lipidi</div>
+                <div class="question-number">Domanda 19 di 25</div>
+                <div class="question-text">Quale tipo di lipide è più efficiente come riserva energetica e perché?</div>
+                <ul class="options">
+                    <li class="option">
+                        <label><input type="radio" name="q19" value="a">Fosfolipidi, perché sono anfipatici</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q19" value="b">Trigliceridi, perché forniscono più energia dei carboidrati e occupano meno spazio</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q19" value="c">Steroidi, perché regolano il metabolismo</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q19" value="d">Cere, perché sono impermeabili</label>
+                    </li>
+                </ul>
+                <div class="explanation">
+                    <h4>🎯 Spiegazione Completa</h4>
+                    <div class="correct-answer">
+                        <strong>✅ Risposta Corretta (B):</strong> I trigliceridi sono la forma più efficiente di riserva energetica perché forniscono circa 9 Kcal/g (più del doppio dei carboidrati che forniscono 4 Kcal/g), sono completamente idrofobici (non legano acqua come fanno i carboidrati) e quindi occupano meno spazio per unità di energia immagazzinata.
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione A:</strong> I fosfolipidi hanno funzione strutturale (membrane), non di riserva energetica.
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione C:</strong> Gli steroidi hanno funzione regolatoria (ormoni), non di riserva energetica.
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione D:</strong> Le cere hanno funzione impermeabilizzante, non di riserva energetica.
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Question 20 -->
+            <div class="question-card">
+                <div class="topic-badge">Acidi Nucleici</div>
+                <div class="question-number">Domanda 20 di 25</div>
+                <div class="question-text">Cosa accade durante il processo di trascrizione?</div>
+                <ul class="options">
+                    <li class="option">
+                        <label><input type="radio" name="q20" value="a">Il DNA si duplica creando una copia identica</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q20" value="b">Il DNA viene usato come stampo per creare una molecola di mRNA</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q20" value="c">L'mRNA viene tradotto in proteine</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q20" value="d">I ribosomi si assemblano nel nucleo</label>
+                    </li>
+                </ul>
+                <div class="explanation">
+                    <h4>🎯 Spiegazione Completa</h4>
+                    <div class="correct-answer">
+                        <strong>✅ Risposta Corretta (B):</strong> Durante la trascrizione, un tratto di DNA si apre (denaturazione) e uno dei due filamenti viene utilizzato come stampo dalla RNA polimerasi per sintetizzare una molecola di mRNA complementare, che porta le informazioni genetiche dal nucleo al citoplasma per la sintesi proteica.
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione A:</strong> La duplicazione del DNA è la replicazione, non la trascrizione.
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione C:</strong> La traduzione dell'mRNA in proteine è un processo successivo che avviene nei ribosomi.
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione D:</strong> I ribosomi si assemblano nel nucleolo ma questo non è il processo di trascrizione.
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Question 21 -->
+            <div class="question-card">
+                <div class="topic-badge">Polisaccaridi</div>
+                <div class="question-number">Domanda 21 di 25</div>
+                <div class="question-text">Il glicogeno si differenzia dall'amido principalmente perché:</div>
+                <ul class="options">
+                    <li class="option">
+                        <label><input type="radio" name="q21" value="a">È formato da β-glucosio invece che da α-glucosio</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q21" value="b">Si trova negli animali ed è la riserva energetica di muscoli e fegato</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q21" value="c">Non è digeribile dall'uomo</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q21" value="d">Ha funzione strutturale invece che energetica</label>
+                    </li>
+                </ul>
+                <div class="explanation">
+                    <h4>🎯 Spiegazione Completa</h4>
+                    <div class="correct-answer">
+                        <strong>✅ Risposta Corretta (B):</strong> Il glicogeno è il "polisaccaride animale", equivalente funzionale dell'amido vegetale. Si trova principalmente nei muscoli (per energia rapida) e nel fegato (per regolazione glicemica) come riserva energetica e viene utilizzato quando mancano altre fonti di energia disponibili.
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione A:</strong> Sia glicogeno che amido sono formati da α-glucosio - questa non è la differenza.
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione C:</strong> Il glicogeno È digeribile dall'uomo - viene idrolizzato in glucosio.
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione D:</strong> Il glicogeno ha funzione energetica, non strutturale - la funzione strutturale è della cellulosa e chitina.
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Question 22 -->
+            <div class="question-card">
+                <div class="topic-badge">Polisaccaridi</div>
+                <div class="question-number">Domanda 22 di 25</div>
+                <div class="question-text">Quale processo caratterizza sia la formazione delle proteine che dei polisaccaridi?</div>
+                <ul class="options">
+                    <li class="option">
+                        <label><input type="radio" name="q22" value="a">Reazioni di ossidazione che liberano energia</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q22" value="b">Reazioni di condensazione che eliminano molecole di acqua</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q22" value="c">Reazioni di idrolisi che aggiungono acqua</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q22" value="d">Processi che avvengono solo a temperatura elevata</label>
+                    </li>
+                </ul>
+                <div class="explanation">
+                    <h4>🎯 Spiegazione Completa</h4>
+                    <div class="correct-answer">
+                        <strong>✅ Risposta Corretta (B):</strong> Sia la formazione dei legami peptidici (proteine) che dei legami glicosidici (polisaccaridi) avviene attraverso reazioni di condensazione (o disidratazione), nelle quali viene eliminata una molecola di acqua (H₂O) per ogni legame formato. È un principio generale della sintesi di macromolecole biologiche.
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione A:</strong> Le reazioni di ossidazione sono processi catabolici che liberano energia, non anabolici di sintesi.
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione C:</strong> L'idrolisi è il processo opposto - rompe i legami aggiungendo acqua, non li forma.
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione D:</strong> Questi processi avvengono a temperatura corporea normale grazie agli enzimi.
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Question 23 -->
+            <div class="question-card">
+                <div class="topic-badge">Lipidi</div>
+                <div class="question-number">Domanda 23 di 25</div>
+                <div class="question-text">Quali sono le quattro principali funzioni del colesterolo nell'organismo?</div>
+                <ul class="options">
+                    <li class="option">
+                        <label><input type="radio" name="q23" value="a">Digestione, assorbimento, trasporto, eliminazione</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q23" value="b">Costruzione membrane cellulari, produzione ormoni, sintesi vitamina D, formazione bile</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q23" value="c">Riserva energetica, isolamento termico, protezione meccanica, comunicazione</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q23" value="d">Sintesi proteine, replicazione DNA, divisione cellulare, crescita</label>
+                    </li>
+                </ul>
+                <div class="explanation">
+                    <h4>🎯 Spiegazione Completa</h4>
+                    <div class="correct-answer">
+                        <strong>✅ Risposta Corretta (B):</strong> Il colesterolo ha quattro funzioni essenziali: costruzione delle membrane cellulari (stabilità e fluidità), produzione di ormoni steroidei (testosterone, estrogeni, cortisolo), sintesi della vitamina D (essenziale per ossa), e formazione della bile (per digestione dei grassi nell'intestino).
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione A:</strong> Queste sono funzioni generali dell'apparato digerente, non specifiche del colesterolo.
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione C:</strong> Il colesterolo NON ha funzione di riserva energetica - questa è dei trigliceridi.
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione D:</strong> Queste sono funzioni di acidi nucleici e proteine, non del colesterolo.
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Question 24 -->
+            <div class="question-card">
+                <div class="topic-badge">Lipidi</div>
+                <div class="question-number">Domanda 24 di 25</div>
+                <div class="question-text">Cosa distingue le cere dagli altri lipidi e qual è la loro funzione principale?</div>
+                <ul class="options">
+                    <li class="option">
+                        <label><input type="radio" name="q24" value="a">Sono formate da glicerolo e hanno funzione energetica</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q24" value="b">Sono composte da acidi grassi a lunga catena legati a un alcool diverso dal glicerolo, e hanno funzione idrorepellente</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q24" value="c">Contengono sempre fosforo e formano le membrane</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q24" value="d">Sono steroidi che regolano gli ormoni</label>
+                    </li>
+                </ul>
+                <div class="explanation">
+                    <h4>🎯 Spiegazione Completa</h4>
+                    <div class="correct-answer">
+                        <strong>✅ Risposta Corretta (B):</strong> Le cere sono composte da acidi grassi a lunga catena (14-36 carboni) legati a un alcool a lunga catena diverso dal glicerolo (a differenza dei trigliceridi). La loro struttura le rende molto resistenti all'acqua, svolgendo funzione idrorepellente e impermeabilizzante su foglie, frutti e tegumenti animali.
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione A:</strong> Le cere NON contengono glicerolo e NON hanno funzione energetica primaria.
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione C:</strong> Il fosforo caratterizza i fosfolipidi, non le cere.
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione D:</strong> Gli steroidi sono una classe diversa di lipidi con struttura ad anelli.
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Question 25 -->
+            <div class="question-card">
+                <div class="topic-badge">Polisaccaridi</div>
+                <div class="question-number">Domanda 25 di 25</div>
+                <div class="question-text">Il collegamento funzionale tra amminoacidi e polisaccaridi nell'organismo è che:</div>
+                <ul class="options">
+                    <li class="option">
+                        <label><input type="radio" name="q25" value="a">I polisaccaridi forniscono energia necessaria per sintetizzare le proteine dagli amminoacidi</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q25" value="b">Gli amminoacidi si trasformano direttamente in polisaccaridi</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q25" value="c">Hanno funzioni completamente indipendenti nell'organismo</label>
+                    </li>
+                    <li class="option">
+                        <label><input type="radio" name="q25" value="d">I polisaccaridi servono solo per costruire la struttura delle proteine</label>
+                    </li>
+                </ul>
+                <div class="explanation">
+                    <h4>🎯 Spiegazione Completa</h4>
+                    <div class="correct-answer">
+                        <strong>✅ Risposta Corretta (A):</strong> C'è un "lavoro di squadra" metabolico: i carboidrati (polisaccaridi) forniscono l'energia necessaria (sotto forma di ATP) per i processi metabolici anabolici, inclusa la sintesi delle proteine a partire dagli amminoacidi. È una collaborazione funzionale fondamentale dell'organismo.
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione B:</strong> Gli amminoacidi NON si trasformano direttamente in polisaccaridi - sono biomolecole diverse.
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione C:</strong> Le funzioni non sono indipendenti - c'è integrazione metabolica tra le biomolecole.
+                    </div>
+                    <div class="wrong-answer">
+                        <strong>❌ Opzione D:</strong> I polisaccaridi non costruiscono la struttura delle proteine - forniscono energia per la loro sintesi.
+                    </div>
+                </div>
+            </div>
+            
+            <div class="controls">
+                <button class="btn" id="prevBtn" onclick="changeQuestion(-1)" disabled>← Precedente</button>
+                <button class="btn" id="nextBtn" onclick="changeQuestion(1)">Avanti →</button>
+                <button class="btn" id="submitBtn" onclick="submitQuiz()" style="display: none;">🏁 Termina Test</button>
+                <button class="btn show-explanation" onclick="toggleExplanation()" style="display: none;">💡 Mostra Spiegazione</button>
+            </div>
+        </div>
+        
+        <div class="results" id="results">
+            <h2>🎯 Risultati del Test Finale</h2>
+            <div class="score" id="scoreDisplay"></div>
+            <div class="feedback" id="feedbackText"></div>
+            <button class="btn" onclick="restartQuiz()">🔄 Ricomincia Test</button>
+            <button class="btn show-explanation" onclick="showDetailedResults()">📋 Analisi Dettagliata</button>
+            <div class="detailed-results" id="detailedResults"></div>
+        </div>
+    </div>
+
+    <script>
+        let currentQuestion = 0;
+        const totalQuestions = 25;
+        let answers = {};
+        let showingResults = false;
+        
+        const correctAnswers = {
+            q1: 'b', q2: 'b', q3: 'c', q4: 'b', q5: 'b',
+            q6: 'b', q7: 'b', q8: 'b', q9: 'b', q10: 'b',
+            q11: 'b', q12: 'b', q13: 'd', q14: 'b', q15: 'c',
+            q16: 'b', q17: 'b', q18: 'b', q19: 'b', q20: 'b',
+            q21: 'b', q22: 'b', q23: 'b', q24: 'b', q25: 'a'
+        };
+
+        function updateProgress() {
+            const progress = ((currentQuestion + 1) / totalQuestions) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        function changeQuestion(direction) {
+            if (showingResults) return;
+            
+            const questions = document.querySelectorAll('.question-card');
+            questions[currentQuestion].classList.remove('active');
+            
+            currentQuestion += direction;
+            
+            if (currentQuestion < 0) currentQuestion = 0;
+            if (currentQuestion >= totalQuestions) currentQuestion = totalQuestions - 1;
+            
+            questions[currentQuestion].classList.add('active');
+            updateProgress();
+            updateButtons();
+        }
+
+        function updateButtons() {
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const submitBtn = document.getElementById('submitBtn');
+            
+            prevBtn.disabled = currentQuestion === 0;
+            
+            if (currentQuestion === totalQuestions - 1) {
+                nextBtn.style.display = 'none';
+                submitBtn.style.display = 'inline-block';
+            } else {
+                nextBtn.style.display = 'inline-block';
+                submitBtn.style.display = 'none';
+            }
+        }
+
+        function toggleExplanation() {
+            const explanation = document.querySelector('.question-card.active .explanation');
+            if (explanation.style.display === 'none' || explanation.style.display === '') {
+                explanation.style.display = 'block';
+            } else {
+                explanation.style.display = 'none';
+            }
+        }
+
+        function submitQuiz() {
+            // Collect all answers
+            for (let i = 1; i <= totalQuestions; i++) {
+                const selected = document.querySelector(`input[name="q${i}"]:checked`);
+                if (selected) {
+                    answers[`q${i}`] = selected.value;
+                }
+            }
+            
+            showResults();
+        }
+
+        function showResults() {
+            document.querySelector('.quiz-content').style.display = 'none';
+            document.getElementById('results').style.display = 'block';
+            showingResults = true;
+            
+            let score = 0;
+            for (let q in correctAnswers) {
+                if (answers[q] === correctAnswers[q]) {
+                    score++;
+                }
+            }
+            
+            const percentage = (score / totalQuestions * 100).toFixed(0);
+            const scoreDisplay = document.getElementById('scoreDisplay');
+            const feedbackText = document.getElementById('feedbackText');
+            
+            scoreDisplay.textContent = `${score}/${totalQuestions} (${percentage}%)`;
+            
+            if (percentage >= 85) {
+                scoreDisplay.className = 'score excellent';
+                feedbackText.className = 'feedback excellent';
+                feedbackText.innerHTML = '🎉 <strong>ECCELLENTE!</strong><br>Hai dimostrato una comprensione approfondita e completa delle biomolecole. Sei pronto per argomenti avanzati di biochimica!';
+            } else if (percentage >= 70) {
+                scoreDisplay.className = 'score good';
+                feedbackText.className = 'feedback good';
+                feedbackText.innerHTML = '👍 <strong>BUON LAVORO!</strong><br>Hai una solida comprensione generale delle biomolecole. Rivedere alcuni concetti specifici ti porterà all\'eccellenza.';
+            } else {
+                scoreDisplay.className = 'score needs-improvement';
+                feedbackText.className = 'feedback needs-improvement';
+                feedbackText.innerHTML = '📚 <strong>CONTINUA A STUDIARE!</strong><br>È necessario consolidare i concetti fondamentali. Concentrati sulle differenze strutturali e funzionali tra le diverse biomolecole.';
+            }
+        }
+
+        function showDetailedResults() {
+            const detailedResults = document.getElementById('detailedResults');
+            let html = '<h3>📊 Analisi Completa delle Risposte</h3>';
+            
+            const topics = {
+                'Amminoacidi': [1, 2, 3, 15],
+                'Polisaccaridi': [4, 5, 13, 18, 21, 22, 25],
+                'Lipidi': [6, 7, 8, 14, 17, 19, 23, 24],
+                'Acidi Nucleici': [9, 10, 11, 12, 16, 20]
+            };
+            
+            for (const [topic, questionNums] of Object.entries(topics)) {
+                let topicScore = 0;
+                for (const num of questionNums) {
+                    if (answers[`q${num}`] === correctAnswers[`q${num}`]) {
+                        topicScore++;
+                    }
+                }
+                const topicPercentage = (topicScore / questionNums.length * 100).toFixed(0);
+                
+                html += `
+                    <div class="question-result ${topicPercentage >= 70 ? 'correct' : 'incorrect'}">
+                        <strong>📚 ${topic}:</strong> ${topicScore}/${questionNums.length} (${topicPercentage}%)<br>
+                        <strong>Valutazione:</strong> ${topicPercentage >= 85 ? '🌟 Eccellente' : topicPercentage >= 70 ? '✅ Buona' : '⚠️ Da rivedere'}
+                    </div>
+                `;
+            }
+            
+            html += '<h4>🔍 Dettaglio per Domanda</h4>';
+            
+            const questions = [
+                'Quanti sono gli amminoacidi naturali che costituiscono le proteine?',
+                'Quale affermazione sulla struttura degli amminoacidi è corretta?',
+                'Quale gruppo include Fenilalanina, Tirosina e Triptofano?',
+                'Differenza funzionale tra α-glucosio e β-glucosio?',
+                'Perché la cellulosa è considerata fibra alimentare?',
+                'Quale caratteristica distingue i lipidi dalle altre biomolecole?',
+                'Cosa rende i fosfolipidi molecole anfipatiche?',
+                'Differenza tra colesterolo LDL e HDL?',
+                'Cosa sono gli acidi nucleici e qual è la loro funzione?',
+                'Tre componenti fondamentali di ogni nucleotide?',
+                'Differenza negli zuccheri di DNA e RNA?',
+                'Come si appaiano le basi azotate nel DNA?',
+                'Quale polisaccaride negli esoscheletri di crostacei?',
+                'Quattro principali funzioni dei lipidi?',
+                'Cosa determina forma e funzione di una proteina?',
+                'Tre principali tipi di RNA e loro funzioni?',
+                'Come si dispongono i fosfolipidi nella membrana?',
+                'Perché l\'amido deve essere cotto per essere digeribile?',
+                'Quale lipide è più efficiente come riserva energetica?',
+                'Cosa accade durante la trascrizione?',
+                'Come si differenzia il glicogeno dall\'amido?',
+                'Quale processo caratterizza formazione proteine e polisaccaridi?',
+                'Quattro funzioni del colesterolo nell\'organismo?',
+                'Cosa distingue le cere dagli altri lipidi?',
+                'Collegamento funzionale tra amminoacidi e polisaccaridi?'
+            ];
+            
+            for (let i = 1; i <= totalQuestions; i++) {
+                const userAnswer = answers[`q${i}`];
+                const correctAnswer = correctAnswers[`q${i}`];
+                const isCorrect = userAnswer === correctAnswer;
+                
+                html += `
+                    <div class="question-result ${isCorrect ? 'correct' : 'incorrect'}" style="font-size: 0.9em;">
+                        <strong>Q${i}:</strong> ${questions[i-1]}<br>
+                        <strong>Risultato:</strong> ${isCorrect ? '✅ Corretta' : '❌ Sbagliata'}
+                    </div>
+                `;
+            }
+            
+            detailedResults.innerHTML = html;
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0;
+            answers = {};
+            showingResults = false;
+            
+            // Reset all selections
+            document.querySelectorAll('input[type="radio"]').forEach(input => {
+                input.checked = false;
+            });
+            
+            // Reset option styles
+            document.querySelectorAll('.option').forEach(option => {
+                option.className = 'option';
+            });
+            
+            // Hide explanations
+            document.querySelectorAll('.explanation').forEach(exp => {
+                exp.style.display = 'none';
+            });
+            
+            // Reset display
+            document.querySelector('.quiz-content').style.display = 'block';
+            document.getElementById('results').style.display = 'none';
+            document.getElementById('detailedResults').innerHTML = '';
+            
+            // Show first question
+            document.querySelectorAll('.question-card').forEach((card, index) => {
+                card.classList.toggle('active', index === 0);
+            });
+            
+            updateProgress();
+            updateButtons();
+        }
+
+        // Handle option selection
+        document.addEventListener('change', function(e) {
+            if (e.target.type === 'radio') {
+                const questionCard = e.target.closest('.question-card');
+                const options = questionCard.querySelectorAll('.option');
+                const selectedValue = e.target.value;
+                
+                // Get current question number
+                const questionName = e.target.name;
+                const correctAnswer = correctAnswers[questionName];
+                
+                // Reset all options and show correct/incorrect colors
+                options.forEach(option => {
+                    const radio = option.querySelector('input[type="radio"]');
+                    option.classList.remove('selected', 'correct', 'incorrect');
+                    
+                    if (radio.value === correctAnswer) {
+                        // Mark correct answer in green
+                        option.classList.add('correct');
+                    } else if (radio.value === selectedValue && selectedValue !== correctAnswer) {
+                        // Mark selected wrong answer in red
+                        option.classList.add('incorrect');
+                    }
+                });
+                
+                // Show explanation button for current question
+                const explanationBtn = document.querySelector('.show-explanation');
+                explanationBtn.style.display = 'inline-block';
+            }
+        });
+
+        // Initialize
+        updateProgress();
+        updateButtons();
+    </script>
+</body>
+</html>
